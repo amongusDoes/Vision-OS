@@ -138,7 +138,7 @@
     <string name="setup_in_progress">قيد التنفيذ</string>
     <string name="setup_completed">مكتملة</string>
     <string name="setup_skipped">تم تخطيها</string>
-    <string name="setup_welcome_title">مرحبًا بك في Nexus Vision OS</string>
+    <string name="setup_welcome_title">مرحبًا بك في Flowdesk</string>
     <string name="setup_welcome">خطوات قليلة وقصيرة. اخرج متى شئت وسيُحفظ مكانك.</string>
     <string name="setup_spatial_title">نوافذ من حولك</string>
     <string name="setup_spatial">يضع الوضع المكاني النوافذ من حولك. أدِر الهاتف لتراها. الخلفية هي صورة الكاميرا أو مكان افتراضي.\n\nهذا تطبيق هاتف وليس نظام نظارة: يستخدم كاميرا واحدة، ولا يتتبع العينين، ولا يقيس العمق الحقيقي.</string>

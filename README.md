@@ -1,3 +1,17 @@
+# Flowdesk
+
+A spatial productivity workspace for Android: floating glass windows for notes, tasks and your calendar, controlled by hands, voice or touch.
+
+> Flowdesk is a modified fork of [Nexus Vision OS](https://github.com/CarlosPeterDev/Vision-OS) by CarlosPeterDev, used under the MIT license (see `LICENSE`). The original copyright notice is kept.
+
+## What is new in Flowdesk
+
+- **Notes are now a full notebook:** many notes instead of one, a searchable list, live word count, autosave, and a two-step delete. The old single note moves into the new list the first time you open Notes.
+- **Tasks show what is left:** a "N left" counter and a "Clear done" button.
+- **New name:** Flowdesk. The package ID is unchanged for now.
+
+---
+
 <div align="center">
 
 <img src="https://capsule-render.vercel.app/api?type=waving&height=170&color=0:07111f,40:172554,75:4c1d95,100:0891b2&text=NEXUS%20VISION%20OS&fontColor=ffffff&fontSize=42&fontAlignY=42&desc=Spatial%20computing%20for%20Android&descAlignY=65&descSize=17&animation=fadeIn" width="100%" alt="Nexus Vision OS — spatial computing for Android">

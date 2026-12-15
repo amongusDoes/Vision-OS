@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nexus Vision OS</string>
+    <string name="app_name">Flowdesk</string>
     <string name="talk">Talk (one turn)</string>
     <string name="live">Live conversation</string>
     <string name="stop">Stop</string>
@@ -522,4 +522,12 @@ Only install files you trust. Android will ask you to confirm.</string>
     <string name="pair_done">Paired. Open Nexus and press Connect.</string>
     <string name="pair_ready">Paired and connected. Return to Nexus.</string>
     <string name="pair_no_notification">Without notifications, use split screen and type the code below.</string>
+    <string name="notes_search">Search notes</string>
+    <string name="notes_empty">No notes yet. Press + to start one.</string>
+    <string name="notes_words">%1$d words</string>
+    <string name="notes_delete">Delete</string>
+    <string name="notes_delete_confirm">Press again to delete</string>
+    <string name="notes_untitled">Untitled note</string>
+    <string name="tasks_left">%1$d left</string>
+    <string name="tasks_clear">Clear done</string>
 </resources>

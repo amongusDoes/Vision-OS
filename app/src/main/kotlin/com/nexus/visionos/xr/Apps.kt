@@ -55,29 +55,155 @@ fun buildApp(context: Context, type: AppType, shell: Shell): SpatialApp = when (
     AppType.NATIVE -> SpatialApp(View(context))
 }
 
+/** One note per file in "notes/"; the first non-empty line is its title. The old single note moves in on first use. */
+private object NoteStore {
+    private fun dir(context: Context) = File(context.applicationContext.filesDir, "notes").apply { mkdirs() }
+
+    fun all(context: Context): List<File> {
+        val folder = dir(context)
+        val legacy = File(context.applicationContext.filesDir, "note.txt")
+        if (legacy.exists()) {
+            runCatching {
+                val text = legacy.readText()
+                if (text.isNotBlank()) File(folder, "${System.currentTimeMillis()}.txt").writeText(text)
+                legacy.delete()
+            }
+        }
+        return folder.listFiles()?.filter { it.extension == "txt" }.orEmpty().sortedByDescending { it.lastModified() }
+    }
+
+    fun create(context: Context): File = File(dir(context), "${System.currentTimeMillis()}.txt").also { runCatching { it.writeText("") } }
+
+    private fun lines(file: File): List<String> =
+        runCatching { file.readLines().map { it.trim() }.filter { it.isNotEmpty() } }.getOrDefault(emptyList())
+
+    fun title(file: File, untitled: String): String = lines(file).firstOrNull()?.take(60) ?: untitled
+    fun preview(file: File): String = lines(file).drop(1).joinToString(" ").take(90)
+    fun contains(file: File, query: String): Boolean =
+        query.isEmpty() || runCatching { file.readText().lowercase().contains(query) }.getOrDefault(false)
+}
+
+/** Many notes: a searchable list, and an editor with a live word count. Deleting needs a second press. */
 private fun notes(context: Context, shell: Shell): SpatialApp {
-    val file = File(context.applicationContext.filesDir, "note.txt")
-    val input = editor(context).apply {
-        gravity = Gravity.TOP or Gravity.START
-        textSize = 17f
-        hint = context.getString(R.string.notes_hint)
-        setText(runCatching { file.readText() }.getOrDefault(""))
-        setSelection(text.length)
-    }
-    fun save() { runCatching { file.writeText(input.text.toString()) } }
+    val root = context.vertical { }
     val handler = Handler(Looper.getMainLooper())
-    val autosave = Runnable { save() }
-    input.addTextChangedListener(object : TextWatcher {
-        override fun afterTextChanged(s: Editable?) { handler.removeCallbacks(autosave); handler.postDelayed(autosave, 600) }
-        override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-        override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
-    })
-    val view = context.vertical {
-        addView(input, LinearLayout.LayoutParams(-1, 0, 1f))
-        row(height = context.px(52)) { iconKey(R.drawable.ic_ui_keyboard) { input.requestFocus(); shell.open(AppType.KEYBOARD) } }
+    var current: File? = null
+    var field: EditText? = null
+    var query = ""
+    var showList: () -> Unit = {}
+    var showEditor: (File) -> Unit = {}
+    fun save() {
+        val file = current ?: return
+        val box = field ?: return
+        runCatching { file.writeText(box.text.toString()) }
     }
-    input.requestFocus()
-    return SpatialApp(view) { handler.removeCallbacks(autosave); save() }.also { it.flush = ::save }
+    val autosave = Runnable { save() }
+
+    showEditor = { file ->
+        handler.removeCallbacks(autosave)
+        current = file
+        val box = editor(context).apply {
+            gravity = Gravity.TOP or Gravity.START
+            textSize = 17f
+            hint = context.getString(R.string.notes_hint)
+            setText(runCatching { file.readText() }.getOrDefault(""))
+            setSelection(text.length)
+        }
+        field = box
+        val count = TextView(context).apply {
+            setTextColor(-1)
+            textSize = 12f
+            alpha = 0.7f
+            gravity = Gravity.CENTER
+        }
+        fun words() {
+            val n = box.text.toString().trim().split(Regex("\\s+")).count { it.isNotEmpty() }
+            count.text = context.getString(R.string.notes_words, n)
+        }
+        box.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) {
+                words()
+                handler.removeCallbacks(autosave)
+                handler.postDelayed(autosave, 600)
+            }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        words()
+        root.removeAllViews()
+        root.addView(box, LinearLayout.LayoutParams(-1, 0, 1f))
+        root.addView(count, LinearLayout.LayoutParams(-1, -2))
+        root.row(height = context.px(52)) {
+            iconKey(R.drawable.ic_ui_back) { showList() }
+            iconKey(R.drawable.ic_ui_keyboard) { box.requestFocus(); shell.open(AppType.KEYBOARD) }
+            var armed = false
+            lateinit var delete: Button
+            delete = key(context.getString(R.string.notes_delete), 2f, 0xFF7070) {
+                if (!armed) {
+                    armed = true
+                    delete.text = context.getString(R.string.notes_delete_confirm)
+                } else {
+                    runCatching { file.delete() }
+                    current = null
+                    field = null
+                    showList()
+                }
+            }
+        }
+        box.requestFocus()
+    }
+
+    showList = {
+        handler.removeCallbacks(autosave)
+        save()
+        current?.let { open ->
+            val empty = runCatching { open.readText().isBlank() }.getOrDefault(false)
+            if (open.exists() && empty) runCatching { open.delete() }
+        }
+        current = null
+        field = null
+        root.removeAllViews()
+        val search = editor(context).apply {
+            isSingleLine = true
+            hint = context.getString(R.string.notes_search)
+            setText(query)
+        }
+        root.row(height = context.px(52)) {
+            addView(search, LinearLayout.LayoutParams(0, -1, 5f))
+            iconKey(R.drawable.ic_ui_nearer) { showEditor(NoteStore.create(context)) }
+            iconKey(R.drawable.ic_ui_keyboard) { search.requestFocus(); shell.open(AppType.KEYBOARD) }
+        }
+        lateinit var column: LinearLayout
+        root.scrollingArea { column = this }
+        fun draw() {
+            column.removeAllViews()
+            val wanted = query.trim().lowercase()
+            val files = NoteStore.all(context).filter { NoteStore.contains(it, wanted) }
+            if (files.isEmpty()) column.text(context.getString(R.string.notes_empty), 13f)
+            files.forEach { file ->
+                column.row(height = context.px(62)) {
+                    val preview = NoteStore.preview(file)
+                    val label = NoteStore.title(file, context.getString(R.string.notes_untitled)) +
+                        if (preview.isEmpty()) "" else "\n" + preview
+                    val open = key(label, 1f) { showEditor(file) }
+                    open.gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                    open.setPadding(context.px(14), 0, context.px(8), 0)
+                }
+            }
+        }
+        search.addTextChangedListener(object : TextWatcher {
+            override fun afterTextChanged(s: Editable?) { query = s?.toString().orEmpty(); draw() }
+            override fun beforeTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+            override fun onTextChanged(s: CharSequence?, a: Int, b: Int, c: Int) {}
+        })
+        draw()
+    }
+
+    showList()
+    return SpatialApp(root) { handler.removeCallbacks(autosave); save() }.also { app ->
+        app.flush = ::save
+        app.back = { if (current != null) { showList(); true } else false }
+    }
 }
 
 private fun calculator(context: Context): SpatialApp {
