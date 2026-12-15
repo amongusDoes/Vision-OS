@@ -242,7 +242,7 @@ Pure logic tests: `./run-core-tests.sh`.
 <!-- RELEASE-SCREENSHOTS:START -->
 ## Screenshots
 
-Screenshots from the **v0.1.70-dev** release. Select any image to open it at full size.
+Screenshots from the **v0.1.1-dev** release. Select any image to open it at full size.
 
 ### Apps · 19 screenshots
 
