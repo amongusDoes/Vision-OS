@@ -31,7 +31,7 @@ sleep 5
 adb logcat -c
 
 start
-check "first launch opens setup" ui read "Welcome to Nexus Vision OS" 20
+check "first launch opens setup" ui read "Welcome to Flowdesk" 20
 shot setup-welcome
 check "continue to the second step" ui button "Continue"
 check "continue to the phone check" ui button "Continue"

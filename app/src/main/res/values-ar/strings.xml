@@ -1,6 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Nexus Vision OS</string>
+    <string name="app_name">Flowdesk</string>
     <string name="talk">اتكلم (دور واحد)</string>
     <string name="live">محادثة مباشرة</string>
     <string name="stop">إيقاف</string>
@@ -522,4 +522,12 @@
     <string name="pair_done">تم الاقتران. افتح Nexus ودوس اتصال.</string>
     <string name="pair_ready">تم الاقتران والاتصال. ارجع لـ Nexus.</string>
     <string name="pair_no_notification">من غير إشعارات، استخدم تقسيم الشاشة واكتب الكود تحت.</string>
+    <string name="notes_search">ابحث في الملاحظات</string>
+    <string name="notes_empty">مفيش ملاحظات. دوس + عشان تبدأ واحدة.</string>
+    <string name="notes_words">%1$d كلمة</string>
+    <string name="notes_delete">حذف</string>
+    <string name="notes_delete_confirm">دوس تاني للحذف</string>
+    <string name="notes_untitled">ملاحظة بدون عنوان</string>
+    <string name="tasks_left">%1$d متبقية</string>
+    <string name="tasks_clear">امسح المنتهي</string>
 </resources>

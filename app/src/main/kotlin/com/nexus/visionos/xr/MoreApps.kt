@@ -65,6 +65,19 @@ internal fun tasksApp(context: Context, shell: Shell): SpatialApp {
         list.removeAllViews()
         val tasks = TaskStore.all(context)
         if (tasks.isEmpty()) list.text(context.getString(R.string.tasks_empty), 13f)
+        else list.row(height = context.px(44)) {
+            val summary = TextView(context).apply {
+                text = context.getString(R.string.tasks_left, tasks.count { !it.done })
+                setTextColor(-1)
+                textSize = 13f
+                gravity = Gravity.CENTER_VERTICAL or Gravity.START
+                setPadding(context.px(10), 0, 0, 0)
+            }
+            addView(summary, LinearLayout.LayoutParams(0, -1, 3f))
+            if (tasks.any { it.done }) key(context.getString(R.string.tasks_clear), 2f) {
+                TaskStore.save(context, tasks.filter { !it.done })
+            }
+        }
         tasks.forEachIndexed { index, task ->
             list.row(height = context.px(48)) {
                 val button = key((if (task.done) "✓  " else "○  ") + task.text, 5f) {
